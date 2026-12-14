@@ -1,0 +1,6 @@
+{
+  "name": "SIPERKAM",
+  "description": "Sistem Informasi Peminjaman Ruangan dan Fasilitas Kampus berbasis web untuk pengajuan mahasiswa dan pengelolaan jadwal terpusat oleh admin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
