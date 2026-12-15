@@ -19,7 +19,7 @@ import {
   RoomCatalogView,
 } from './components/SharedViews.tsx';
 import { StudentBookingsView, StudentDashboardView } from './components/StudentViews.tsx';
-import { apiFetch, clearAuthToken } from './lib/api.ts';
+import { apiFetch, clearAuthToken, setAuthToken } from './lib/api.ts';
 import type {
   AppSettings,
   AuthUser,
@@ -29,6 +29,7 @@ import type {
 
 export default function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [restoringSession, setRestoringSession] = useState(true);
   const [activeMenu, setActiveMenu] = useState<ActiveMenuKey>('dashboard');
   const [campusName, setCampusName] = useState('UIN Siber Syekh Nurjati Cirebon');
   const [unreadNotifications, setUnreadNotifications] = useState(0);
@@ -44,6 +45,26 @@ export default function App() {
 
   const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
     setToast({ message, type });
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch<{ user: AuthUser; token?: string }>('/api/auth/me')
+      .then((res) => {
+        if (!active) return;
+        if (res.token) setAuthToken(res.token);
+        setUser(res.user);
+      })
+      .catch(() => {
+        if (!active) return;
+        clearAuthToken();
+      })
+      .finally(() => {
+        if (active) setRestoringSession(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -79,11 +100,23 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    void apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
     clearAuthToken();
     setUser(null);
     setUnreadNotifications(0);
     setActiveMenu('dashboard');
   };
+
+  if (restoringSession) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+        <div className="text-center space-y-3">
+          <div className="h-9 w-9 mx-auto rounded-full border-2 border-[#0E2748] border-t-transparent animate-spin" />
+          <p className="text-xs font-semibold text-[#0B1F3A]">Memuat sesi SIPERKAM...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!user) {
     return <AuthPortal onSuccess={handleAuthSuccess} />;

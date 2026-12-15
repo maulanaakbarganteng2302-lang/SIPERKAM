@@ -2,6 +2,8 @@ import {
   Building2,
   CalendarCheck2,
   CheckCircle2,
+  Eye,
+  EyeOff,
   KeyRound,
   Lock,
   Mail,
@@ -55,6 +57,10 @@ export function AuthPortal({
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
 
+  const [showLoginPass, setShowLoginPass] = useState(false);
+  const [showRegPass, setShowRegPass] = useState(false);
+  const [showAdminPass, setShowAdminPass] = useState(false);
+
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -75,6 +81,8 @@ export function AuthPortal({
     setRegProdi(list[0] ?? '');
   };
 
+  const cleanText = (val: string) => val.replace(/\u00A0/g, ' ').trim();
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -83,7 +91,7 @@ export function AuthPortal({
       const res = await apiFetch<{ token: string; user: AuthUser }>('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify({
-          identifier,
+          identifier: cleanText(identifier),
           password,
           roleHint: roleTab,
         }),
@@ -105,14 +113,14 @@ export function AuthPortal({
       const res = await apiFetch<{ token: string; user: AuthUser }>('/api/auth/register', {
         method: 'POST',
         body: JSON.stringify({
-          fullName: regName,
-          nim: regNim,
+          fullName: cleanText(regName),
+          nim: cleanText(regNim),
           fakultas: regFakultas,
           prodi: regProdi,
-          kelas: regKelas,
-          noHp: regNoHp,
-          angkatan: regAngkatan,
-          email: regEmail,
+          kelas: cleanText(regKelas),
+          noHp: cleanText(regNoHp),
+          angkatan: cleanText(regAngkatan),
+          email: cleanText(regEmail).toLowerCase(),
           password: regPassword,
         }),
       });
@@ -133,8 +141,8 @@ export function AuthPortal({
       const res = await apiFetch<{ token: string; user: AuthUser }>('/api/auth/bootstrap-admin', {
         method: 'POST',
         body: JSON.stringify({
-          fullName: adminName,
-          email: adminEmail,
+          fullName: cleanText(adminName),
+          email: cleanText(adminEmail).toLowerCase(),
           password: adminPassword,
         }),
       });
@@ -152,9 +160,9 @@ export function AuthPortal({
   const needsAdminClaim = !loadingStatus && statusData && !statusData.hasAdmin;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 flex flex-col lg:flex-row">
+    <div className="min-h-screen overflow-x-hidden bg-gradient-to-br from-slate-50 via-white to-slate-100 flex flex-col lg:flex-row">
       {/* Panel Kiri: Identitas Navy Elegan & Informasi Kampus */}
-      <div className="lg:w-[46%] bg-gradient-to-br from-[#07162B] via-[#0E2748] to-[#1A3B68] text-white p-8 sm:p-12 lg:p-14 flex flex-col justify-between">
+      <div className="lg:w-[46%] bg-gradient-to-br from-[#07162B] via-[#0E2748] to-[#1A3B68] text-white p-6 sm:p-10 lg:p-14 flex flex-col justify-between">
         <div>
           <div className="flex items-center gap-3">
             <div className="h-11 w-11 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
@@ -230,8 +238,8 @@ export function AuthPortal({
       </div>
 
       {/* Panel Kanan: Form Autentikasi */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 lg:p-14">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-sm">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-10 lg:p-14 min-w-0">
+        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-5 sm:p-8 shadow-sm min-w-0">
           {needsAdminClaim && mode !== 'bootstrap' && (
             <div className="mb-6 rounded-lg border border-sky-200 bg-sky-50/70 p-4">
               <div className="flex items-start gap-3">
@@ -258,14 +266,14 @@ export function AuthPortal({
           )}
 
           {/* Switcher Mode Utama */}
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg mb-6">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 bg-slate-100 rounded-lg mb-6">
             <button
               type="button"
               onClick={() => {
                 setErrorMsg(null);
                 setMode('login');
               }}
-              className={`flex-1 px-3 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`flex-1 min-w-[95px] px-2.5 sm:px-3 py-2 text-xs font-semibold rounded-md transition-colors text-center whitespace-nowrap ${
                 mode === 'login'
                   ? 'bg-white text-[#0B1F3A] shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
@@ -279,7 +287,7 @@ export function AuthPortal({
                 setErrorMsg(null);
                 setMode('register');
               }}
-              className={`flex-1 px-3 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`flex-1 min-w-[110px] px-2.5 sm:px-3 py-2 text-xs font-semibold rounded-md transition-colors text-center whitespace-nowrap ${
                 mode === 'register'
                   ? 'bg-white text-[#0B1F3A] shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
@@ -294,7 +302,7 @@ export function AuthPortal({
                   setErrorMsg(null);
                   setMode('bootstrap');
                 }}
-                className={`flex-1 px-3 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                className={`flex-1 min-w-[100px] px-2.5 sm:px-3 py-2 text-xs font-semibold rounded-md transition-colors text-center whitespace-nowrap ${
                   mode === 'bootstrap'
                     ? 'bg-white text-[#0B1F3A] shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -354,6 +362,10 @@ export function AuthPortal({
                   <input
                     type="text"
                     required
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     placeholder={
@@ -373,20 +385,32 @@ export function AuthPortal({
                 <div className="relative">
                   <Lock className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                   <input
-                    type="password"
+                    type={showLoginPass ? 'text' : 'password'}
                     required
+                    autoComplete="current-password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Masukkan kata sandi"
-                    className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2.5 text-sm text-slate-900 focus:border-[#0E2748] focus:outline-none focus:ring-2 focus:ring-[#0E2748]/15"
+                    className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-10 py-2.5 text-sm text-slate-900 focus:border-[#0E2748] focus:outline-none focus:ring-2 focus:ring-[#0E2748]/15"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowLoginPass((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-800"
+                    aria-label={showLoginPass ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                  >
+                    {showLoginPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
                 </div>
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-lg bg-gradient-to-r from-[#0B1F3A] to-[#1A3B68] py-2.5 px-4 text-sm font-semibold text-white hover:from-[#102A4C] hover:to-[#224B82] transition-all disabled:opacity-60 whitespace-nowrap shrink-0"
+                className="w-full min-h-[42px] rounded-lg bg-gradient-to-r from-[#0B1F3A] to-[#1A3B68] py-2.5 px-4 text-sm font-semibold text-white hover:from-[#102A4C] hover:to-[#224B82] transition-all disabled:opacity-60 whitespace-nowrap shrink-0"
               >
                 {submitting ? 'Memverifikasi...' : `Masuk sebagai ${roleTab === 'ADMIN' ? 'Admin' : 'Mahasiswa'}`}
               </button>
@@ -403,22 +427,26 @@ export function AuthPortal({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
                   <input
                     type="text"
                     required
+                    autoComplete="name"
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
                     placeholder="Nama sesuai KTM"
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0E2748] focus:outline-none"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">NIM</label>
                   <input
                     type="text"
                     required
+                    inputMode="numeric"
+                    autoCapitalize="none"
+                    autoCorrect="off"
                     value={regNim}
                     onChange={(e) => setRegNim(e.target.value)}
                     placeholder="2024101001"
@@ -428,12 +456,12 @@ export function AuthPortal({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Fakultas</label>
                   <select
                     value={regFakultas}
                     onChange={(e) => handleFakultasChange(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0E2748] focus:outline-none"
+                    className="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0E2748] focus:outline-none"
                   >
                     {FAKULTAS_LIST.map((f) => (
                       <option key={f} value={f}>
@@ -442,12 +470,12 @@ export function AuthPortal({
                     ))}
                   </select>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Program Studi</label>
                   <select
                     value={regProdi}
                     onChange={(e) => setRegProdi(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0E2748] focus:outline-none"
+                    className="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0E2748] focus:outline-none"
                   >
                     {(PRODI_BY_FAKULTAS[regFakultas] ?? []).map((p) => (
                       <option key={p} value={p}>
@@ -458,8 +486,8 @@ export function AuthPortal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Kelas</label>
                   <input
                     type="text"
@@ -470,22 +498,25 @@ export function AuthPortal({
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0E2748] focus:outline-none"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Angkatan</label>
                   <input
                     type="text"
                     required
+                    inputMode="numeric"
                     value={regAngkatan}
                     onChange={(e) => setRegAngkatan(e.target.value)}
                     placeholder="2024"
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono tabular-nums focus:border-[#0E2748] focus:outline-none"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">No. HP</label>
                   <input
-                    type="text"
+                    type="tel"
                     required
+                    inputMode="tel"
+                    autoComplete="tel"
                     value={regNoHp}
                     onChange={(e) => setRegNoHp(e.target.value)}
                     placeholder="0812..."
@@ -499,6 +530,10 @@ export function AuthPortal({
                 <input
                   type="email"
                   required
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   placeholder="nama@mail.uinssc.ac.id"
@@ -508,21 +543,35 @@ export function AuthPortal({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi</label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={regPassword}
-                  onChange={(e) => setRegPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0E2748] focus:outline-none"
-                />
+                <div className="relative">
+                  <input
+                    type={showRegPass ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    value={regPassword}
+                    onChange={(e) => setRegPassword(e.target.value)}
+                    placeholder="Minimal 6 karakter"
+                    className="w-full rounded-lg border border-slate-300 pl-3 pr-10 py-2 text-sm focus:border-[#0E2748] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowRegPass((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-800"
+                    aria-label={showRegPass ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                  >
+                    {showRegPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#0B1F3A] to-[#1A3B68] py-2.5 px-4 text-sm font-semibold text-white hover:from-[#102A4C] hover:to-[#224B82] transition-all disabled:opacity-60 whitespace-nowrap shrink-0"
+                className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#0B1F3A] to-[#1A3B68] py-2.5 px-4 text-sm font-semibold text-white hover:from-[#102A4C] hover:to-[#224B82] transition-all disabled:opacity-60 whitespace-nowrap shrink-0"
               >
                 <UserPlus className="h-4 w-4" aria-hidden="true" />
                 <span>{submitting ? 'Mendaftarkan...' : 'Buat Akun Mahasiswa'}</span>
@@ -560,9 +609,13 @@ export function AuthPortal({
                 <input
                   type="email"
                   required
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   value={adminEmail}
                   onChange={(e) => setAdminEmail(e.target.value)}
-                  placeholder="admin@kampus.ac.id"
+                  placeholder="admin@uinssc.ac.id"
                   className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-[#0E2748] focus:outline-none"
                 />
               </div>
@@ -571,21 +624,35 @@ export function AuthPortal({
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Kata Sandi Administrator
                 </label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={adminPassword}
-                  onChange={(e) => setAdminPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-[#0E2748] focus:outline-none"
-                />
+                <div className="relative">
+                  <input
+                    type={showAdminPass ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
+                    placeholder="Minimal 6 karakter"
+                    className="w-full rounded-lg border border-slate-300 pl-3 pr-10 py-2.5 text-sm focus:border-[#0E2748] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowAdminPass((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-800"
+                    aria-label={showAdminPass ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                  >
+                    {showAdminPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#0B1F3A] to-[#1A3B68] py-2.5 px-4 text-sm font-semibold text-white hover:from-[#102A4C] hover:to-[#224B82] transition-all disabled:opacity-60 whitespace-nowrap shrink-0"
+                className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#0B1F3A] to-[#1A3B68] py-2.5 px-4 text-sm font-semibold text-white hover:from-[#102A4C] hover:to-[#224B82] transition-all disabled:opacity-60 whitespace-nowrap shrink-0"
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 <span>{submitting ? 'Mengaktifkan...' : 'Aktifkan & Masuk sebagai Admin'}</span>

@@ -18,6 +18,9 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
   if (inMemoryToken) {
     headers.set('Authorization', `Bearer ${inMemoryToken}`);
   }
+  if (!headers.has('X-Requested-With')) {
+    headers.set('X-Requested-With', 'XMLHttpRequest');
+  }
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   if (!isFormData && options.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
@@ -25,6 +28,7 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
 
   const res = await fetch(url, {
     ...options,
+    credentials: 'include',
     headers,
   });
 
@@ -55,7 +59,11 @@ export async function downloadProtectedFile(
   if (inMemoryToken) {
     headers.set('Authorization', `Bearer ${inMemoryToken}`);
   }
-  const res = await fetch(`/api/files/${encodeURIComponent(storedFilename)}`, { headers });
+  headers.set('X-Requested-With', 'XMLHttpRequest');
+  const res = await fetch(`/api/files/${encodeURIComponent(storedFilename)}`, {
+    credentials: 'include',
+    headers,
+  });
   if (!res.ok) {
     throw new Error('Gagal mengunduh berkas lampiran.');
   }

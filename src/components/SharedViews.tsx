@@ -187,9 +187,12 @@ export function RoomCatalogView({
       const fd = new FormData();
       fd.append('image', file);
       const token = getAuthToken();
+      const headers: Record<string, string> = { 'X-Requested-With': 'XMLHttpRequest' };
+      if (token) headers.Authorization = `Bearer ${token}`;
       const res = await fetch('/api/admin/upload-room-image', {
         method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: 'include',
+        headers,
         body: fd,
       });
       const json = (await res.json()) as { imageUrl?: string; error?: string };
@@ -1551,10 +1554,13 @@ export function BookingFormView({
       const token = getAuthToken();
       const url = initialBooking ? `/api/bookings/${initialBooking.id}` : '/api/bookings';
       const method = initialBooking ? 'PUT' : 'POST';
+      const headers: Record<string, string> = { 'X-Requested-With': 'XMLHttpRequest' };
+      if (token) headers.Authorization = `Bearer ${token}`;
 
       const res = await fetch(url, {
         method,
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: 'include',
+        headers,
         body: fd,
       });
 
@@ -1642,7 +1648,7 @@ export function BookingFormView({
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono tabular-nums"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Fakultas *</label>
                 <select
                   value={borrowerFakultas}
@@ -1651,7 +1657,7 @@ export function BookingFormView({
                     setBorrowerFakultas(nf);
                     setBorrowerProdi((PRODI_BY_FAKULTAS[nf] ?? [])[0] ?? '');
                   }}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                  className="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
                 >
                   {FAKULTAS_LIST.map((f) => (
                     <option key={f} value={f}>
@@ -1660,12 +1666,12 @@ export function BookingFormView({
                   ))}
                 </select>
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Program Studi *</label>
                 <select
                   value={borrowerProdi}
                   onChange={(e) => setBorrowerProdi(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                  className="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
                 >
                   {(PRODI_BY_FAKULTAS[borrowerFakultas] ?? [borrowerProdi]).map((p) => (
                     <option key={p} value={p}>
@@ -1674,7 +1680,7 @@ export function BookingFormView({
                   ))}
                 </select>
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Kelas *</label>
                 <input
                   type="text"
@@ -1685,20 +1691,23 @@ export function BookingFormView({
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Nomor HP / WhatsApp *</label>
                 <input
-                  type="text"
+                  type="tel"
+                  inputMode="tel"
                   required
                   value={borrowerPhone}
                   onChange={(e) => setBorrowerPhone(e.target.value)}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono tabular-nums"
                 />
               </div>
-              <div className="sm:col-span-2">
+              <div className="sm:col-span-2 min-w-0">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Email Aktif *</label>
                 <input
                   type="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
                   required
                   value={borrowerEmail}
                   onChange={(e) => setBorrowerEmail(e.target.value)}
@@ -1715,7 +1724,7 @@ export function BookingFormView({
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Jenis Ruangan *</label>
                 <select
                   value={roomCategory}
@@ -1725,7 +1734,7 @@ export function BookingFormView({
                     const match = rooms.find((r) => (cat === 'ALL' ? true : r.category === cat));
                     if (match) setRoomId(match.id);
                   }}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                  className="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
                 >
                   <option value="ALL">Semua Jenis Ruangan</option>
                   {ROOM_CATEGORIES.map((c) => (
@@ -1735,13 +1744,13 @@ export function BookingFormView({
                   ))}
                 </select>
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Ruangan *</label>
                 <select
                   required
                   value={roomId}
                   onChange={(e) => setRoomId(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                  className="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
                 >
                   {filteredRooms.map((r) => (
                     <option key={r.id} value={r.id}>
